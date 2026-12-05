@@ -4,6 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Control de Ingreso — Home Delivery</title>
+<script>
+// Aplica el tema guardado ANTES de pintar la página, para evitar el parpadeo claro→oscuro
+try { if (localStorage.getItem('tema') === 'dark') document.documentElement.classList.add('dark-mode') } catch(e) {}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -20,6 +24,13 @@
   --pill-banio:#ede9fe;--pill-banio-t:#5b21b6;
 }
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* MODO OSCURO — se invierte la paleta completa (invert+hue-rotate) en vez de
+   redefinir cada color a mano: así cualquier combinación que ya era legible
+   en claro sigue siéndolo en oscuro, sin perseguir cada estilo inline del archivo. */
+html.dark-mode{filter:invert(1) hue-rotate(180deg)}
+.btn-theme{background:transparent;border:1.5px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-size:15px;line-height:1;cursor:pointer;color:#fff;transition:background .15s}
+.btn-theme:hover{background:rgba(255,255,255,.1)}
 
 /* NAV */
 nav{background:var(--nav-bg);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(30,36,51,.2)}
@@ -254,6 +265,7 @@ tr:hover td{background:#f7f9fc}
     <button class="nav-tab" onclick="showPage('actas',this)">Análisis</button>
   </div>
   <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn-theme" id="btn-theme" onclick="toggleTheme()" title="Cambiar a modo oscuro/claro">🌙</button>
     <div class="nav-consumo" id="nav-consumo" onclick="toggleConsumo()">
       <div>
         <div class="consumo-label" id="consumo-pct">BD 0%</div>
@@ -6773,6 +6785,15 @@ function indRender(dataset, vista) {
       <div style="font-size:11px;color:var(--muted);margin-top:4px">${porTurno.noche.asist} de ${porTurno.noche.sol} solicitados</div>
     </div>`
 }
+
+// ─── TEMA CLARO/OSCURO ─────────────────────────────────
+function toggleTheme() {
+  const dark = !document.documentElement.classList.contains('dark-mode')
+  document.documentElement.classList.toggle('dark-mode', dark)
+  try { localStorage.setItem('tema', dark ? 'dark' : 'light') } catch(e) {}
+  document.getElementById('btn-theme').textContent = dark ? '☀️' : '🌙'
+}
+document.getElementById('btn-theme').textContent = document.documentElement.classList.contains('dark-mode') ? '☀️' : '🌙'
 
 // ─── INIT ─────────────────────────────────────────────
 loadEstadoHoy()
